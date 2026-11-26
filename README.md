@@ -2,4 +2,4 @@
 
 Proyecto de clase de Camila Salazar: API REST con Spring Boot 3 y Java 17.
 
-Sesión 1.2: inyección de dependencias y estadísticas en `http://localhost:8081/api/v1/stats`.
+Sesión 2.1: persistencia con JPA y H2. Consola en `http://localhost:8081/h2-console`.

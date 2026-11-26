@@ -1,22 +1,23 @@
 package com.taskflow.api.service;
 
 import com.taskflow.api.model.Task;
+import com.taskflow.api.repository.TaskRepository;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 @Service
 public class TaskService {
-    private final List<Task> tasks = new CopyOnWriteArrayList<>(List.of(
-            new Task(1L, "Configurar proyecto", "Spring Initializr"),
-            new Task(2L, "Crear servicio", "Inyeccion por constructor")));
+    private final TaskRepository taskRepository;
 
-    public List<Task> getAllTasks() { return tasks; }
+    public TaskService(TaskRepository taskRepository) { this.taskRepository = taskRepository; }
+
+    public List<Task> getAllTasks() { return taskRepository.findAll(); }
 
     public Optional<Task> markAsCompleted(Long id) {
-        Optional<Task> found = tasks.stream().filter(t -> t.getId().equals(id)).findFirst();
-        found.ifPresent(t -> t.setCompleted(true));
-        return found;
+        return taskRepository.findById(id).map(task -> {
+            task.setCompleted(true);
+            return taskRepository.save(task);
+        });
     }
 }
