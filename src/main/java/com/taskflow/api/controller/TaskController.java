@@ -14,7 +14,15 @@ public class TaskController {
     public TaskController(TaskService taskService) { this.taskService = taskService; }
 
     @GetMapping
-    public List<Task> getAll() { return taskService.getAllTasks(); }
+    public List<Task> getAll(@RequestParam(required = false) Boolean completed,
+                             @RequestParam(required = false) String search) {
+        return taskService.filterTasks(completed, search);
+    }
+
+    @PostMapping
+    public Task create(@RequestBody Task task) {
+        return taskService.createTask(task.getTitle(), task.getDescription());
+    }
 
     @PatchMapping("/{id}/complete")
     public ResponseEntity<Task> complete(@PathVariable Long id) {
