@@ -1,5 +1,7 @@
 package com.taskflow.api.service;
 
+import com.taskflow.api.dto.CategoryRequestDTO;
+import com.taskflow.api.dto.CategoryResponseDTO;
 import com.taskflow.api.model.Category;
 import com.taskflow.api.repository.CategoryRepository;
 import org.springframework.http.HttpStatus;
@@ -13,12 +15,20 @@ public class CategoryService {
 
     public CategoryService(CategoryRepository repository) { this.repository = repository; }
 
-    public List<Category> getAll() { return repository.findAll(); }
+    public List<CategoryResponseDTO> getAll() {
+        return repository.findAll().stream().map(CategoryResponseDTO::fromEntity).toList();
+    }
 
-    public Category create(Category category) {
-        if (repository.existsByNameIgnoreCase(category.getName())) {
+    public CategoryResponseDTO create(CategoryRequestDTO dto) {
+        if (repository.existsByNameIgnoreCase(dto.name())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "La categoria ya existe");
         }
-        return repository.save(new Category(category.getName(), category.getDescription()));
+        return CategoryResponseDTO.fromEntity(repository.save(new Category(dto.name(), dto.description())));
+    }
+
+    public boolean delete(Long id) {
+        if (!repository.existsById(id)) return false;
+        repository.deleteById(id);
+        return true;
     }
 }

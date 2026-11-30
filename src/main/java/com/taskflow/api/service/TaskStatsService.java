@@ -4,7 +4,7 @@ import com.taskflow.api.dto.TaskStatsResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
-import com.taskflow.api.model.Task;
+import com.taskflow.api.dto.TaskResponseDTO;
 
 @Service
 public class TaskStatsService {
@@ -18,9 +18,9 @@ public class TaskStatsService {
     }
 
     public TaskStatsResponse calculateStats() {
-        var tasks = taskService.getAllTasks();
+        var tasks = taskService.getAllTasks(null, null);
         int total = tasks.size();
-        int completed = (int) tasks.stream().filter(Task::isCompleted).count();
+        int completed = (int) tasks.stream().filter(TaskResponseDTO::completed).count();
         return new TaskStatsResponse(total, completed, total - completed, environment, LocalDateTime.now());
     }
 }

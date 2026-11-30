@@ -1,5 +1,7 @@
 package com.taskflow.api.service;
 
+import com.taskflow.api.dto.TaskRequestDTO;
+import com.taskflow.api.dto.TaskResponseDTO;
 import com.taskflow.api.model.Task;
 import com.taskflow.api.repository.TaskRepository;
 import org.springframework.stereotype.Service;
@@ -15,23 +17,41 @@ public class TaskService {
     public TaskService(TaskRepository taskRepository) { this.taskRepository = taskRepository; }
 
     @Transactional(readOnly = true)
-    public List<Task> getAllTasks() { return taskRepository.findAll(); }
+    public List<TaskResponseDTO> getAllTasks(Boolean completed, String search) {
+        List<Task> tasks;
+        if (completed != null) tasks = taskRepository.findByCompleted(completed);
+        else if (search != null && !search.isBlank()) tasks = taskRepository.findByTitleContainingIgnoreCase(search);
+        else tasks = taskRepository.findAll();
+        return tasks.stream().map(TaskResponseDTO::fromEntity).toList();
+    }
 
     @Transactional(readOnly = true)
-    public List<Task> filterTasks(Boolean completed, String search) {
-        if (completed != null) return taskRepository.findByCompleted(completed);
-        if (search != null && !search.isBlank()) return taskRepository.findByTitleContainingIgnoreCase(search);
-        return taskRepository.findAll();
+    public Optional<TaskResponseDTO> getTaskById(Long id) {
+        return taskRepository.findById(id).map(TaskResponseDTO::fromEntity);
     }
 
-    public Task createTask(String title, String description) {
-        return taskRepository.save(new Task(title, description));
+    public TaskResponseDTO createTask(TaskRequestDTO dto) {
+        return TaskResponseDTO.fromEntity(taskRepository.save(new Task(dto.title(), dto.description())));
     }
 
-    public Optional<Task> markAsCompleted(Long id) {
+    public Optional<TaskResponseDTO> updateTask(Long id, TaskRequestDTO dto) {
+        return taskRepository.findById(id).map(task -> {
+            task.setTitle(dto.title());
+            task.setDescription(dto.description());
+            return TaskResponseDTO.fromEntity(taskRepository.save(task));
+        });
+    }
+
+    public Optional<TaskResponseDTO> markAsCompleted(Long id) {
         return taskRepository.findById(id).map(task -> {
             task.setCompleted(true);
-            return taskRepository.save(task);
+            return TaskResponseDTO.fromEntity(taskRepository.save(task));
         });
+    }
+
+    public boolean deleteTask(Long id) {
+        if (!taskRepository.existsById(id)) return false;
+        taskRepository.deleteById(id);
+        return true;
     }
 }
