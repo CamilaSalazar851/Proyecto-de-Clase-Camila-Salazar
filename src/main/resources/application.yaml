@@ -17,6 +17,12 @@ spring:
     init:
       mode: always
 
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+
 taskflow:
   environment: Desarrollo Local
   max-tasks: 100

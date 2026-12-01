@@ -1,5 +1,9 @@
 package com.taskflow.api.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import com.taskflow.api.dto.CategoryRequestDTO;
 import com.taskflow.api.dto.CategoryResponseDTO;
 import com.taskflow.api.service.CategoryService;
@@ -11,14 +15,19 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/categories")
+@Tag(name = "Categorías", description = "Gestion de categorias de tareas")
 public class CategoryController {
     private final CategoryService service;
 
     public CategoryController(CategoryService service) { this.service = service; }
 
+    @Operation(summary = "Listar categorias")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Operacion exitosa")})
     @GetMapping
     public ResponseEntity<List<CategoryResponseDTO>> getAll() { return ResponseEntity.ok(service.getAll()); }
 
+    @Operation(summary = "Crear categoria")
+    @ApiResponses({@ApiResponse(responseCode = "201", description = "Creado"), @ApiResponse(responseCode = "409", description = "Duplicada")})
     @PostMapping
     public ResponseEntity<CategoryResponseDTO> create(@RequestBody CategoryRequestDTO dto) {
         CategoryResponseDTO created = service.create(dto);
@@ -27,6 +36,8 @@ public class CategoryController {
         return ResponseEntity.created(location).body(created);
     }
 
+    @Operation(summary = "Eliminar categoria")
+    @ApiResponses({@ApiResponse(responseCode = "204", description = "Eliminado"), @ApiResponse(responseCode = "404", description = "No encontrado")})
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         return service.delete(id) ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
