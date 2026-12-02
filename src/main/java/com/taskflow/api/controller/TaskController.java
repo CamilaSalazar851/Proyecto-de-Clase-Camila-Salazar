@@ -1,5 +1,6 @@
 package com.taskflow.api.controller;
 
+import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -33,13 +34,13 @@ public class TaskController {
     @ApiResponses({@ApiResponse(responseCode = "200", description = "Operacion exitosa"), @ApiResponse(responseCode = "404", description = "No encontrado")})
     @GetMapping("/{id}")
     public ResponseEntity<TaskResponseDTO> getById(@PathVariable Long id) {
-        return ResponseEntity.of(taskService.getTaskById(id));
+        return ResponseEntity.ok(taskService.getTaskById(id));
     }
 
     @Operation(summary = "Crear tarea")
     @ApiResponses({@ApiResponse(responseCode = "201", description = "Creado"), @ApiResponse(responseCode = "400", description = "Datos invalidos")})
     @PostMapping
-    public ResponseEntity<TaskResponseDTO> create(@RequestBody TaskRequestDTO dto) {
+    public ResponseEntity<TaskResponseDTO> create(@Valid @RequestBody TaskRequestDTO dto) {
         TaskResponseDTO created = taskService.createTask(dto);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}").buildAndExpand(created.id()).toUri();
@@ -49,21 +50,22 @@ public class TaskController {
     @Operation(summary = "Actualizar tarea")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "Operacion exitosa"), @ApiResponse(responseCode = "404", description = "No encontrado")})
     @PutMapping("/{id}")
-    public ResponseEntity<TaskResponseDTO> update(@PathVariable Long id, @RequestBody TaskRequestDTO dto) {
-        return ResponseEntity.of(taskService.updateTask(id, dto));
+    public ResponseEntity<TaskResponseDTO> update(@PathVariable Long id, @Valid @RequestBody TaskRequestDTO dto) {
+        return ResponseEntity.ok(taskService.updateTask(id, dto));
     }
 
     @Operation(summary = "Completar tarea")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "Operacion exitosa"), @ApiResponse(responseCode = "404", description = "No encontrado")})
     @PatchMapping("/{id}/complete")
     public ResponseEntity<TaskResponseDTO> complete(@PathVariable Long id) {
-        return ResponseEntity.of(taskService.markAsCompleted(id));
+        return ResponseEntity.ok(taskService.markAsCompleted(id));
     }
 
     @Operation(summary = "Eliminar tarea")
     @ApiResponses({@ApiResponse(responseCode = "204", description = "Eliminado"), @ApiResponse(responseCode = "404", description = "No encontrado")})
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        return taskService.deleteTask(id) ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
+        taskService.deleteTask(id);
+        return ResponseEntity.noContent().build();
     }
 }
