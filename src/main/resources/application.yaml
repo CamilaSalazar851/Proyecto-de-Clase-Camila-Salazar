@@ -26,3 +26,11 @@ springdoc:
 taskflow:
   environment: Desarrollo Local
   max-tasks: 100
+  security:
+    jwt:
+      secret: ${JWT_SECRET:ClaveSecretaSuperSeguraParaTaskFlowApi2026!}
+      expiration-ms: 28800000
+    users:
+      admin-password: ${ADMIN_PASSWORD:admin123}
+      dev-password: ${DEV_PASSWORD:dev123}
+      user-password: ${USER_PASSWORD:user123}
